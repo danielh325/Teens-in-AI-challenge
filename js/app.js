@@ -33,12 +33,18 @@ async function refreshWorldBank() {
   }
 }
 
+// Open-Meteo counts each capital against a per-minute limit, so ask once, and only for the overview
+let isAskingAir = false;
 async function refreshAir() {
+  if (store.air || isAskingAir) return;
+  isAskingAir = true;
   try {
     update({ air: await fetchAirNow(COUNTRIES), status: { ...store.status, air: 'live' } });
   } catch (error) {
     console.warn('Air quality:', error);
     update({ status: { ...store.status, air: 'failed' } });
+  } finally {
+    isAskingAir = false;
   }
 }
 
@@ -52,7 +58,10 @@ function route(isFirst) {
   let current = '#/';
   if (page === 'country' && byCode[code]) renderCountry({ ...context, country: byCode[code] });
   else if (page === 'methods') { renderMethods(context); current = '#/methods'; }
-  else renderOverview(context);
+  else {
+    renderOverview(context);
+    refreshAir();
+  }
   document.querySelectorAll('.masthead nav a').forEach((link) => {
     if (link.getAttribute('href') === current) link.setAttribute('aria-current', page === 'country' ? 'true' : 'page');
     else link.removeAttribute('aria-current');
@@ -68,7 +77,6 @@ try {
   route(true);
   addEventListener('hashchange', () => route(false));
   refreshWorldBank();
-  refreshAir();
 } catch (error) {
   console.error(error);
   main.innerHTML = '<h1>Figures could not be loaded</h1><p>Check your connection, then <a href="">try again</a>.</p>';
