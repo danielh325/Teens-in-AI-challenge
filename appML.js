@@ -1104,7 +1104,7 @@ function downloadPDF() {
     
     doc.setFontSize(10);
     const methodText = [
-        '• Weather-Adjusted NO₂: LightGBM regression with 18 meteorological features',
+        '• Weather-Adjusted NO2: LightGBM regression with 18 meteorological features',
         '• Forest Loss Monitoring: Hansen/UMD data with 3-month rolling median smoothing',
         '• Gas Flaring Detection: VIIRS Nightfire with statistical anomaly identification',
         '• Composite Scoring: Evidence-based weighted aggregation with confidence factors'
@@ -1117,7 +1117,7 @@ function downloadPDF() {
     // Footer
     doc.setFontSize(8);
     doc.setTextColor(150, 150, 150);
-    doc.text('This report is based on satellite observations and machine learning analysis. For methodology', 20, 260);
+    doc.text('Demo report with simulated data: scores are randomly generated, not real measurements. For methodology', 20, 260);
     doc.text('details and validation metrics, visit the AI Intelligence Engine section of the platform.', 20, 270);
     
     doc.save(`${country.name.replace(/\s+/g, '_')}_Climate_Scorecard_${new Date().getFullYear()}.pdf`);
