@@ -2,41 +2,44 @@
 
 # GeoNDC Monitor
 
-**A climate and air-quality dashboard for all 54 African countries**
+**Climate pledges, emissions and live air quality for 54 African countries**
 
 <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black">
 <img alt="HTML5" src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white">
 <img alt="CSS3" src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css&logoColor=white">
-<img alt="Leaflet" src="https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white">
 <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white">
 
 [Live site](https://danielh325.github.io/geondc/) · [Portfolio](https://danielh325.github.io/eunchan/)
 
-<img src="docs/preview.png" alt="GeoNDC Monitor dashboard with a map of Africa" width="100%">
+<img src="docs/preview.png" alt="GeoNDC Monitor overview: key figures, a map of Africa and a ranked table of countries" width="100%">
 
 </div>
 
 ## Overview
 
-Built for the **Teens in AI challenge**. GeoNDC Monitor shows how African countries are doing on climate goals and air quality. A separate script experiments with flagging unusual pollution readings.
+Built for the **Teens in AI challenge** and redesigned as a public-service site for people who work on climate policy. It puts each country's Paris Agreement pledge next to its emissions, energy, forests and air quality. Every figure comes from a public source. It is a student project, not a government service.
 
 ## Highlights
 
-- **Interactive map** of 54 countries, grouped by region.
-- **Country charts** for climate and NDC (Nationally Determined Contribution) indicators.
-- **NO₂ anomaly experiment** with a LightGBM classifier.
+- **Overview** with 13 indicators on a map and in a sortable table, filtered by African Union region.
+- **Country profiles** with the latest climate pledge, key figures, rank in Africa and charts since 2000.
+- **Live air quality** for every capital, compared with the World Health Organization guidelines.
+- **Reports**: print a profile or save it as PDF, and download any table as CSV.
+- **Accessible**: works by keyboard, and the table carries everything the map shows.
 
 ## How it works
 
-The dashboard is plain JavaScript with Leaflet for the map and Chart.js for the charts. The anomaly model (`train_anomaly_model.py`):
+| Source | What it provides | How it loads |
+|---|---|---|
+| [World Bank](https://data.worldbank.org/) | Emissions, energy, forests, yearly air quality | Saved copy first. The overview checks for a newer release, and country pages fetch live |
+| [Climate Watch](https://www.climatewatchdata.org/) | Climate pledges (NDCs) | Saved copy first. Country pages fetch live |
+| [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api), Copernicus CAMS | PM2.5 and NO₂ at each capital | Always live |
 
-1. Estimates expected NO₂ from temperature, humidity, wind, precipitation, cloud cover and wet or dry season.
-2. Labels a reading as anomalous when it is more than 25% above expected, or is a pollution spike.
-3. Trains a **LightGBM** classifier and prints a classification report and confusion matrix.
+The browser calls these APIs directly, so there is no server and no API key. If one of them is down, the page says so and shows the saved copy where there is one.
 
 ## Tech stack
 
-JavaScript · HTML5 · CSS3 · Leaflet · Chart.js · Python · LightGBM · scikit-learn · NumPy · pandas
+JavaScript modules · SVG · HTML5 · CSS3 · Node.js (data scripts and tests) · Python and LightGBM (separate experiment)
 
 ## Getting started
 
@@ -46,26 +49,28 @@ cd Teens-in-AI-challenge
 python3 -m http.server 8000   # open http://localhost:8000
 ```
 
-To train the anomaly model:
-
 ```bash
-pip install lightgbm scikit-learn pandas
-python train_anomaly_model.py
+npm test       # check the data code and the saved copy
+npm run data   # refresh the saved copy
 ```
 
 ## Project structure
 
 ```
-index.html, style.css     the dashboard
-appML.js                  country data, map, charts and the AI tab
-app.js                    theme settings
-train_anomaly_model.py    NO₂ anomaly model
+index.html, style.css     page shell and design
+js/                       pages, charts and data sources
+data/                     saved figures and the map
+scripts/                  build the saved figures and the map
+tests/                    data tests
+train_anomaly_model.py    separate NO₂ experiment
 ```
 
 ## Limitations
 
-- The anomaly model **does not work yet**. It scores 94% accuracy by calling every reading normal, and misses all 88 anomalies in the test set. It needs class weighting or a lower threshold.
-- It is trained on **synthetic data**. The next step is real NO₂ measurements from Sentinel-5P or OpenAQ.
+- Live air quality is **modelled** on a grid of about 45 km. It does not replace a monitoring station.
+- The World Bank publishes no emissions for South Sudan, and some series end in 2021 or 2023. Each figure shows its year.
+- The saved copy changes only when `npm run data` is run and committed.
+- `train_anomaly_model.py` **does not work yet** and does not feed the site. It is trained on synthetic data and misses all 88 anomalies in its test set.
 
 ---
 
